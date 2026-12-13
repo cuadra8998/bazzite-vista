@@ -16,7 +16,10 @@ Built from source, same set as upstream `install.sh`:
 - VistaThemePlasma icons, sounds, WMP toolbar plasmoid
 - VistaThemePlasma itself, including the "VistaThemePlasma" Wayland session
 
-Not included: `aeroshell-sddm-kcm` (Bazzite uses Plasma Login Manager, not SDDM).
+The login manager is switched from Plasma Login Manager to SDDM (Plasma Login
+Manager can't load themes), using the Vista SMOD login theme.
+
+Not included: `aeroshell-sddm-kcm` (SDDM settings module; it has no Plasma 6.8 branch).
 
 `/usr/share/vistathemeplasma-image/sources.txt` lists the exact commit of each
 project in the image.

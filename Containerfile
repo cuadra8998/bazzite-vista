@@ -14,7 +14,12 @@ RUN bash /tmp/build-vtp.sh
 FROM ${BASE_IMAGE}
 COPY --from=builder /out/ /
 # Kvantum: the theme's app widget style (the WindowsVistaAero Kvantum theme comes from the build).
-RUN dnf5 -y install --setopt=install_weak_deps=False kvantum && dnf5 clean all && rm -rf /var/lib/dnf /var/log/dnf5.log
+# SDDM: Plasma Login Manager can't load themes, so switch to SDDM for the Vista login screen.
+RUN dnf5 -y install --setopt=install_weak_deps=False kvantum sddm sddm-wayland-plasma \
+    && dnf5 clean all && rm -rf /var/lib/dnf /var/log/dnf5.log \
+    && systemctl disable plasmalogin.service \
+    && systemctl enable sddm.service
+COPY build_files/sddm-vistathemeplasma.conf /usr/lib/sddm/sddm.conf.d/zz-vistathemeplasma.conf
 COPY build_files/finalize.sh /tmp/finalize.sh
 RUN bash /tmp/finalize.sh && rm -f /tmp/finalize.sh
 RUN bootc container lint

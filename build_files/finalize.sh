@@ -29,5 +29,10 @@ done < /usr/share/vistathemeplasma-image/elf-files.txt
 command -v kvantummanager >/dev/null || { echo "!! Kvantum is missing"; exit 1; }
 [[ -d /usr/share/Kvantum/WindowsVistaAero ]] || { echo "!! WindowsVistaAero Kvantum theme is missing"; exit 1; }
 
+# Login manager: SDDM with the Vista theme.
+[[ "$(readlink /etc/systemd/system/display-manager.service)" == */sddm.service ]] || {
+    echo "!! display-manager.service is not SDDM"; exit 1; }
+[[ -f /usr/share/sddm/themes/vista-theme-mod/Main.qml ]] || { echo "!! Vista SDDM theme missing"; exit 1; }
+
 rm -f /var/cache/ldconfig/aux-cache
 echo "VistaThemePlasma image finalized."
