@@ -14,7 +14,7 @@ mkdir -p "$STAGE" "$SRC"
 # KWin effects / libplasma fork break. Bazzite can lag behind Fedora's repos, so
 # any exact build the repos no longer carry is fetched from Fedora's Koji.
 PKGS=(
-    git gcc gcc-c++ cmake ninja-build make extra-cmake-modules unzip curl
+    git gcc gcc-c++ cmake ninja-build make extra-cmake-modules unzip curl patchelf binutils
     qt6-qtbase-devel qt6-qtbase-private-devel qt6-qtdeclarative-devel
     qt6-qtsvg-devel qt6-qtwayland-devel qt6-qtmultimedia-devel qt6-qt5compat-devel
     qt6-qttools-devel
@@ -125,6 +125,22 @@ build vistathemeplasma         https://github.com/aeroshell-desktop/vistathemepl
 
 # /var and /opt contents are not updated by image deployments; keep everything
 # in /usr and /etc.
+# Some KWin effects (smodglow) link to the SMOD decoration plugin by name. That
+# only resolves if KWin happened to load the decoration first, so give every
+# such library a search path to the plugin directory.
+while IFS= read -r -d '' f; do
+    if readelf -d "$f" 2>/dev/null | grep -q 'NEEDED.*\[org\.smod\.smod\.so\]'; then
+        rel=$(realpath -m --relative-to="$(dirname "$f")" "$STAGE/usr/lib64/qt6/plugins/org.kde.kdecoration3")
+        echo "Adding \$ORIGIN/$rel to the search path of ${f#$STAGE}"
+        patchelf --add-rpath "\$ORIGIN/$rel" "$f"
+    fi
+done < <(find "$STAGE/usr" -type f -name '*.so*' -print0)
+
+# List every shipped library/executable so the final image can check that all
+# of them resolve their dependencies.
+(cd "$STAGE" && find usr -type f \( -name '*.so*' -o -perm -u+x \) -exec sh -c \
+    'head -c4 "$1" | grep -q ELF && echo "/$1"' _ {} \;) > "$STAGE/usr/share/vistathemeplasma-image/elf-files.txt"
+
 for d in var opt usr/local; do
     if [[ -e "$STAGE/$d" ]]; then
         echo "!! Build installed files under /$d, which an image can't ship reliably:"

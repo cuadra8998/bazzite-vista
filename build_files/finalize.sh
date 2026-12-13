@@ -16,4 +16,18 @@ echo "$soname -> $target"
 [[ "$target" == /$(awk '{print $2}' /usr/share/vistathemeplasma-image/libplasma.sha256) ]] || {
     echo "!! $soname does not point at the VistaThemePlasma build"; exit 1; }
 
+# Every library/program we ship must find all of its dependencies.
+missing=0
+while read -r f; do
+    if out=$(ldd "$f" 2>&1 | grep 'not found'); then
+        echo "!! $f: $out"; missing=1
+    fi
+done < /usr/share/vistathemeplasma-image/elf-files.txt
+[[ $missing == 0 ]] || { echo "!! Some shipped files have unresolved libraries"; exit 1; }
+
+# The theme sets apps to the Kvantum widget style.
+command -v kvantummanager >/dev/null || { echo "!! Kvantum is missing"; exit 1; }
+[[ -d /usr/share/Kvantum/WindowsVistaAero ]] || { echo "!! WindowsVistaAero Kvantum theme is missing"; exit 1; }
+
+rm -f /var/cache/ldconfig/aux-cache
 echo "VistaThemePlasma image finalized."

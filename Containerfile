@@ -13,6 +13,8 @@ RUN bash /tmp/build-vtp.sh
 
 FROM ${BASE_IMAGE}
 COPY --from=builder /out/ /
+# Kvantum: the theme's app widget style (the WindowsVistaAero Kvantum theme comes from the build).
+RUN dnf5 -y install --setopt=install_weak_deps=False kvantum && dnf5 clean all && rm -rf /var/lib/dnf /var/log/dnf5.log
 COPY build_files/finalize.sh /tmp/finalize.sh
 RUN bash /tmp/finalize.sh && rm -f /tmp/finalize.sh
 RUN bootc container lint
