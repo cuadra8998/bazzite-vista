@@ -9,6 +9,7 @@ ARG BASE_IMAGE=ghcr.io/ublue-os/bazzite:stable
 
 FROM ${BASE_IMAGE} AS builder
 COPY build_files/build-vtp.sh /tmp/build-vtp.sh
+COPY build_files/patches/ /tmp/patches/
 RUN bash /tmp/build-vtp.sh
 
 FROM ${BASE_IMAGE}

@@ -90,6 +90,13 @@ build() {
         fi
     fi
     echo "$name $(git -C "$SRC/$name" rev-parse HEAD)" >> "$STAGE/usr/share/vistathemeplasma-image/sources.txt"
+    # Local fixes, applied in order; the build fails if one no longer applies.
+    for p in /tmp/patches/"$name"/*.patch; do
+        [[ -e "$p" ]] || continue
+        echo "Applying $(basename "$p")"
+        git -C "$SRC/$name" apply --verbose "$p"
+        echo "  patch: $(basename "$p")" >> "$STAGE/usr/share/vistathemeplasma-image/sources.txt"
+    done
     cmake -S "$SRC/$name" -B "$SRC/$name/build" -G Ninja \
         -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DBUILD_TESTING=OFF "$@"
     cmake --build "$SRC/$name/build"

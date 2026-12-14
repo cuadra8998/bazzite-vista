@@ -1,0 +1,36 @@
+diff --git a/kdecoration/smoddecoration.cpp b/kdecoration/smoddecoration.cpp
+index 986c2db..e4611cd 100644
+--- a/kdecoration/smoddecoration.cpp
++++ b/kdecoration/smoddecoration.cpp
+@@ -196,7 +196,19 @@ bool Decoration::init()
+ 
+     connect(c, &KDecoration3::DecoratedWindow::captionChanged, this, &Decoration::recalculateSizes);
+ 
+-    connect(this, &KDecoration3::Decoration::bordersChanged, this, &Decoration::recalculateBorders);
++    // vista-bazzite: a border change also moves the window's right edge, so the
++    // caption buttons and the blur region have to follow it. Without this they keep
++    // the old width and leave an unblurred strip next to the close button.
++    connect(this, &KDecoration3::Decoration::bordersChanged, this, [this] {
++        recalculateBorders();
++        if (m_leftButtons && m_rightButtons) {
++            updateButtonsGeometry();
++            updateButtonPositions();
++            updateButtonsOffset();
++        }
++        updateBlur();
++        update();
++    });
+ 
+     connect(c, &KDecoration3::DecoratedWindow::maximizedHorizontallyChanged, this, &Decoration::recalculateSizes);
+     connect(c, &KDecoration3::DecoratedWindow::maximizedVerticallyChanged, this, &Decoration::recalculateSizes);
+@@ -211,6 +223,10 @@ bool Decoration::init()
+     reconfigure();
+     createButtons();
+ 
++    // vista-bazzite: the window's final size and borders are often only known after
++    // init(); recalculate once they have settled.
++    QTimer::singleShot(0, this, &Decoration::recalculateSizes);
++
+     return true;
+ }
+ 
