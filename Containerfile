@@ -5,6 +5,7 @@
 # Stage 2 is a clean Bazzite image with only those files copied in, so none of
 # the build tools or -devel packages end up on your system.
 
+# The GitHub workflow builds this twice: on bazzite:stable and on bazzite-nvidia-open:stable.
 ARG BASE_IMAGE=ghcr.io/ublue-os/bazzite:stable
 
 FROM ${BASE_IMAGE} AS builder
